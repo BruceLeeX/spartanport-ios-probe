@@ -5,21 +5,24 @@ cd -- "$(dirname -- "$0")"
 
 PROJECT="SpartanProbe/SpartanProbe.xcodeproj"
 DERIVED="build"
-APP="$DERIVED/Build/Products/Release-iphoneos/SpartanProbe.app"
+OUT_DIR="$(pwd)/$DERIVED/Build/Products/Release-iphoneos"
+APP="$OUT_DIR/SpartanProbe.app"
+
+COMMON=(
+    -project "$PROJECT" -target SpartanProbe
+    -sdk iphoneos -configuration Release
+    "CONFIGURATION_BUILD_DIR=$OUT_DIR"
+    IPHONEOS_DEPLOYMENT_TARGET=16.0
+    ONLY_ACTIVE_ARCH=NO
+)
 
 echo "==> Building SpartanProbe (ad-hoc signature)"
-if ! xcodebuild -project "$PROJECT" -target SpartanProbe \
-    -sdk iphoneos -configuration Release -derivedDataPath "$DERIVED" \
-    IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+if ! xcodebuild "${COMMON[@]}" \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" \
-    CODE_SIGNING_REQUIRED=YES CODE_SIGNING_ALLOWED=YES \
-    ONLY_ACTIVE_ARCH=NO; then
+    CODE_SIGNING_REQUIRED=YES CODE_SIGNING_ALLOWED=YES; then
     echo "==> Ad-hoc signing failed, retrying unsigned (LiveContainer JIT mode can load it)"
-    xcodebuild -project "$PROJECT" -target SpartanProbe \
-        -sdk iphoneos -configuration Release -derivedDataPath "$DERIVED" \
-        IPHONEOS_DEPLOYMENT_TARGET=16.0 \
-        CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
-        ONLY_ACTIVE_ARCH=NO
+    xcodebuild "${COMMON[@]}" \
+        CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 fi
 
 test -d "$APP" || { echo "Build output missing: $APP" >&2; exit 1; }

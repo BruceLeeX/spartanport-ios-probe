@@ -1,0 +1,222 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		9A000000000000000000000B /* SpartanProbeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000000000000000000007 /* SpartanProbeApp.swift */; };
+		9A000000000000000000000C /* ProbeBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A0000000000000000000008 /* ProbeBridge.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		9A0000000000000000000006 /* SpartanProbe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpartanProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9A0000000000000000000007 /* SpartanProbeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpartanProbeApp.swift; sourceTree = "<group>"; };
+		9A0000000000000000000008 /* ProbeBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ProbeBridge.m; sourceTree = "<group>"; };
+		9A0000000000000000000009 /* ProbeBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ProbeBridge.h; sourceTree = "<group>"; };
+		9A000000000000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9A000000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		9A0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				9A0000000000000000000003 /* SpartanProbe */,
+				9A0000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9A0000000000000000000003 /* SpartanProbe */ = {
+			isa = PBXGroup;
+			children = (
+				9A0000000000000000000007 /* SpartanProbeApp.swift */,
+				9A0000000000000000000008 /* ProbeBridge.m */,
+				9A0000000000000000000009 /* ProbeBridge.h */,
+				9A000000000000000000000A /* Info.plist */,
+			);
+			path = SpartanProbe;
+			sourceTree = "<group>";
+		};
+		9A0000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9A0000000000000000000006 /* SpartanProbe.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9A0000000000000000000005 /* SpartanProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9A0000000000000000000012 /* Build configuration list for PBXNativeTarget "SpartanProbe" */;
+			buildPhases = (
+				9A000000000000000000000D /* Sources */,
+				9A000000000000000000000E /* Frameworks */,
+				9A0000000000000000000015 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SpartanProbe;
+			productName = SpartanProbe;
+			productReference = 9A0000000000000000000006 /* SpartanProbe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		9A0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 9A000000000000000000000F /* Build configuration list for PBXProject "SpartanProbe" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 9A0000000000000000000002;
+			productRefGroup = 9A0000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9A0000000000000000000005 /* SpartanProbe */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9A0000000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9A000000000000000000000D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A000000000000000000000B /* SpartanProbeApp.swift in Sources */,
+				9A000000000000000000000C /* ProbeBridge.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		9A0000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9A0000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9A0000000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/../vendor/MoltenVK/MoltenVK/include";
+				INFOPLIST_FILE = SpartanProbe/Info.plist;
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../vendor/MoltenVK/MoltenVK/static/MoltenVK.xcframework/ios-arm64";
+				OTHER_LDFLAGS = (
+					"-lMoltenVK",
+					"-lc++",
+					"-framework Metal",
+					"-framework IOSurface",
+					"-framework QuartzCore",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.spartanport.probe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "SpartanProbe/ProbeBridge.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9A0000000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/../vendor/MoltenVK/MoltenVK/include";
+				INFOPLIST_FILE = SpartanProbe/Info.plist;
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../vendor/MoltenVK/MoltenVK/static/MoltenVK.xcframework/ios-arm64";
+				OTHER_LDFLAGS = (
+					"-lMoltenVK",
+					"-lc++",
+					"-framework Metal",
+					"-framework IOSurface",
+					"-framework QuartzCore",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.spartanport.probe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "SpartanProbe/ProbeBridge.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9A000000000000000000000F /* Build configuration list for PBXProject "SpartanProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A0000000000000000000010 /* Debug */,
+				9A0000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9A0000000000000000000012 /* Build configuration list for PBXNativeTarget "SpartanProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A0000000000000000000013 /* Debug */,
+				9A0000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 9A0000000000000000000001 /* Project object */;
+}

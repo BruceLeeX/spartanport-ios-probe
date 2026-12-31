@@ -1,5 +1,6 @@
 #import "ProbeBridge.h"
 #import <UIKit/UIKit.h>
+#import <Metal/Metal.h>
 #import <dlfcn.h>
 #import <errno.h>
 #import <pthread.h>
@@ -47,6 +48,23 @@ static NSString *device_info(void) {
     return s;
 }
 
+static NSString *metal_probe(void) {
+    NSMutableString *s = [NSMutableString string];
+    id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+    add_line(s, @"MTLCreateSystemDefaultDevice: %@", dev ? @"PASS" : @"FAIL (nil)");
+    if (dev) {
+        add_line(s, @"Metal device: %@", dev.name);
+        if (@available(iOS 14.0, *)) {
+            add_line(s, @"Metal Apple7 family: %@", [dev supportsFamily:MTLGPUFamilyApple7] ? @"YES" : @"NO");
+        }
+    }
+    if (@available(iOS 18.0, *)) {
+        NSArray<id<MTLDevice>> *all = MTLCopyAllDevices();
+        add_line(s, @"MTLCopyAllDevices count: %lu", (unsigned long)all.count);
+    }
+    return s;
+}
+
 static NSString *jit_alloc_probe(void) {
     NSMutableString *s = [NSMutableString string];
     const size_t page = 16384;
@@ -77,31 +95,12 @@ static NSString *jit_alloc_probe(void) {
 
 static NSString *vulkan_probe(void) {
     NSMutableString *s = [NSMutableString string];
-    VkApplicationInfo app = {
-        .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-        .pApplicationName = "SpartanPort iOS Probe",
-        .apiVersion = VK_API_VERSION_1_3,
-    };
-    const char *instance_exts[] = { VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME };
-    VkInstanceCreateInfo ici = {
-        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
-        .pApplicationInfo = &app,
-        .flags = VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR,
-        .enabledExtensionCount = 1,
-        .ppEnabledExtensionNames = instance_exts,
-    };
-    VkInstance instance = VK_NULL_HANDLE;
-    VkResult r = vkCreateInstance(&ici, NULL, &instance);
-    if (r != VK_SUCCESS) {
-        add_line(s, @"vkCreateInstance: FAIL (%d)", (int)r);
-        return s;
-    }
-    add_line(s, @"vkCreateInstance (Vulkan 1.3 + portability): PASS");
 
     uint32_t icount = 0;
     vkEnumerateInstanceExtensionProperties(NULL, &icount, NULL);
     VkExtensionProperties *iext = calloc(icount ? icount : 1, sizeof(*iext));
-    if (iext) {
+    VkInstance instance = VK_NULL_HANDLE;
+    if (icount && iext) {
         vkEnumerateInstanceExtensionProperties(NULL, &icount, iext);
         NSMutableArray *names = [NSMutableArray array];
         for (uint32_t i = 0; i < icount; ++i) {
@@ -109,12 +108,52 @@ static NSString *vulkan_probe(void) {
         }
         add_line(s, @"Instance extensions (%u): %@", icount, [names componentsJoinedByString:@", "]);
         free(iext);
+    } else {
+        add_line(s, @"Instance extensions (0): MoltenVK did not advertise any");
     }
+
+    const char *exts_13[] = {
+        VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME,
+        VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME,
+    };
+    const char *exts_port[] = { VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME };
+    VkApplicationInfo app = {
+        .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
+        .pApplicationName = "SpartanPort iOS Probe",
+        .apiVersion = VK_API_VERSION_1_3,
+    };
+    VkInstanceCreateInfo ici = {
+        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+        .pApplicationInfo = &app,
+        .flags = VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR,
+        .enabledExtensionCount = 2,
+        .ppEnabledExtensionNames = exts_13,
+    };
+
+    VkResult r = vkCreateInstance(&ici, NULL, &instance);
+    if (r != VK_SUCCESS) {
+        add_line(s, @"vkCreateInstance (1.3 + portability + getPhys2): FAIL (%d)", (int)r);
+        ici.enabledExtensionCount = 1;
+        ici.ppEnabledExtensionNames = exts_port;
+        r = vkCreateInstance(&ici, NULL, &instance);
+        add_line(s, @"vkCreateInstance (1.3 + portability): %@ (%d)", r == VK_SUCCESS ? @"PASS" : @"FAIL", (int)r);
+    }
+    if (r != VK_SUCCESS) {
+        app.apiVersion = VK_API_VERSION_1_0;
+        ici.flags = 0;
+        ici.enabledExtensionCount = 0;
+        ici.ppEnabledExtensionNames = NULL;
+        r = vkCreateInstance(&ici, NULL, &instance);
+        add_line(s, @"vkCreateInstance (1.0 plain): %@ (%d)", r == VK_SUCCESS ? @"PASS" : @"FAIL", (int)r);
+        return s;
+    }
+    add_line(s, @"vkCreateInstance: PASS");
 
     uint32_t dcount = 0;
     r = vkEnumeratePhysicalDevices(instance, &dcount, NULL);
+    add_line(s, @"vkEnumeratePhysicalDevices: %@ (count=%u, vkResult=%d)",
+             (r == VK_SUCCESS && dcount > 0) ? @"PASS" : @"FAIL", dcount, (int)r);
     if (r != VK_SUCCESS || dcount == 0) {
-        add_line(s, @"vkEnumeratePhysicalDevices: FAIL (%d, count=%u)", (int)r, dcount);
         vkDestroyInstance(instance, NULL);
         return s;
     }
@@ -132,10 +171,12 @@ static NSString *vulkan_probe(void) {
     uint32_t decount = 0;
     vkEnumerateDeviceExtensionProperties(phys, NULL, &decount, NULL);
     VkExtensionProperties *dext = calloc(decount ? decount : 1, sizeof(*dext));
+    BOOL hasPortabilitySubset = NO;
     if (dext) {
         vkEnumerateDeviceExtensionProperties(phys, NULL, &decount, dext);
         NSMutableArray *names = [NSMutableArray array];
         for (uint32_t i = 0; i < decount; ++i) {
+            if (!strcmp(dext[i].extensionName, VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME)) hasPortabilitySubset = YES;
             [names addObject:@(dext[i].extensionName)];
         }
         add_line(s, @"Device extensions (%u): %@", decount, [names componentsJoinedByString:@", "]);
@@ -186,6 +227,10 @@ static NSString *vulkan_probe(void) {
     }
     add_line(s, @"Graphics queue family: %u", family);
 
+    const char *dev_exts[2];
+    uint32_t dev_ext_count = 0;
+    if (hasPortabilitySubset) dev_exts[dev_ext_count++] = VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME;
+
     float priority = 1.0f;
     VkDeviceQueueCreateInfo qci = {
         .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
@@ -195,15 +240,16 @@ static NSString *vulkan_probe(void) {
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
         .queueCreateInfoCount = 1, .pQueueCreateInfos = &qci,
         .pNext = &f2,
+        .enabledExtensionCount = dev_ext_count,
+        .ppEnabledExtensionNames = dev_ext_count ? dev_exts : NULL,
     };
     VkDevice device = VK_NULL_HANDLE;
     r = vkCreateDevice(phys, &dci, NULL, &device);
+    add_line(s, @"vkCreateDevice: %@ (%d)", r == VK_SUCCESS ? @"PASS" : @"FAIL", (int)r);
     if (r != VK_SUCCESS) {
-        add_line(s, @"vkCreateDevice (with 1.3 features): FAIL (%d)", (int)r);
         vkDestroyInstance(instance, NULL);
         return s;
     }
-    add_line(s, @"vkCreateDevice (with 1.3 features): PASS");
 
     VkQueue queue = VK_NULL_HANDLE;
     vkGetDeviceQueue(device, family, 0, &queue);
@@ -285,10 +331,14 @@ static NSString *vulkan_probe(void) {
 
 NSString *runSpartanProbe(void) {
     NSMutableString *out = [NSMutableString string];
-    add_line(out, @"=== SpartanPort iOS capability probe ===");
+    add_line(out, @"=== SpartanPort iOS capability probe v2 ===");
     [out appendString:device_info()];
     add_line(out, @"--- JIT allocation ---");
     [out appendString:jit_alloc_probe()];
+    add_line(out, @"--- JIT execution ---");
+    [out appendString:runJitExecutionTest()];
+    add_line(out, @"--- Metal ---");
+    [out appendString:metal_probe()];
     add_line(out, @"--- MoltenVK / Vulkan ---");
     [out appendString:vulkan_probe()];
 
@@ -304,13 +354,20 @@ NSString *runJitExecutionTest(void) {
     NSMutableString *out = [NSMutableString string];
     const size_t page = 16384;
     JitWriteProtectFn protect = jit_write_protect();
-    void *jit = mmap(NULL, page, PROT_READ | PROT_WRITE,
-                     MAP_PRIVATE | MAP_ANONYMOUS | MAP_JIT, -1, 0);
+    void *jit = mmap(NULL, page, PROT_READ | PROT_WRITE | PROT_EXEC,
+                     MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (jit == MAP_FAILED) {
-        add_line(out, @"MAP_JIT allocation failed: errno=%d %s", errno, strerror(errno));
-        return out;
+        jit = mmap(NULL, page, PROT_READ | PROT_WRITE,
+                   MAP_PRIVATE | MAP_ANONYMOUS | MAP_JIT, -1, 0);
+        if (jit == MAP_FAILED) {
+            add_line(out, @"JIT mmap failed: errno=%d %s", errno, strerror(errno));
+            return out;
+        }
+        add_line(out, @"JIT memory via MAP_JIT");
+        if (protect) protect(0);
+    } else {
+        add_line(out, @"JIT memory via direct RWX");
     }
-    if (protect) protect(0);
     uint32_t code[2] = { 0xd2800540u, 0xd65f03c0u }; /* mov x0, #42; ret */
     memcpy(jit, code, sizeof(code));
     if (protect) protect(1);

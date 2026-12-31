@@ -1,6 +1,5 @@
 #import "ProbeBridge.h"
 #import <UIKit/UIKit.h>
-#import <Metal/Metal.h>
 #import <dlfcn.h>
 #import <errno.h>
 #import <pthread.h>
@@ -48,19 +47,16 @@ static NSString *device_info(void) {
     return s;
 }
 
+typedef id (*MTLCreateDefaultDeviceFn)(void);
+
 static NSString *metal_probe(void) {
     NSMutableString *s = [NSMutableString string];
-    id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+    MTLCreateDefaultDeviceFn create = (MTLCreateDefaultDeviceFn)dlsym(RTLD_DEFAULT, "MTLCreateSystemDefaultDevice");
+    add_line(s, @"MTLCreateSystemDefaultDevice symbol: %@", create ? @"FOUND" : @"MISSING");
+    id dev = create ? create() : nil;
     add_line(s, @"MTLCreateSystemDefaultDevice: %@", dev ? @"PASS" : @"FAIL (nil)");
     if (dev) {
-        add_line(s, @"Metal device: %@", dev.name);
-        if (@available(iOS 14.0, *)) {
-            add_line(s, @"Metal Apple7 family: %@", [dev supportsFamily:MTLGPUFamilyApple7] ? @"YES" : @"NO");
-        }
-    }
-    if (@available(iOS 18.0, *)) {
-        NSArray<id<MTLDevice>> *all = MTLCopyAllDevices();
-        add_line(s, @"MTLCopyAllDevices count: %lu", (unsigned long)all.count);
+        add_line(s, @"Metal device: %@", dev);
     }
     return s;
 }
@@ -331,7 +327,7 @@ static NSString *vulkan_probe(void) {
 
 NSString *runSpartanProbe(void) {
     NSMutableString *out = [NSMutableString string];
-    add_line(out, @"=== SpartanPort iOS capability probe v2 ===");
+    add_line(out, @"=== SpartanPort iOS capability probe v2.1 ===");
     [out appendString:device_info()];
     add_line(out, @"--- JIT allocation ---");
     [out appendString:jit_alloc_probe()];

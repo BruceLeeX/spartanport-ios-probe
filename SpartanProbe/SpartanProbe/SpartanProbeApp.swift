@@ -60,6 +60,11 @@ struct ContentView: View {
               let root = scene.windows.first?.rootViewController else { return }
         var top = root
         while let presented = top.presentedViewController { top = presented }
+        if let pop = vc.popoverPresentationController {
+            pop.sourceView = top.view
+            pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
         top.present(vc, animated: true)
     }
 }

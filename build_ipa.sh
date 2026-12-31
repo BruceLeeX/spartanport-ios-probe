@@ -33,14 +33,11 @@ run_xcode() {
     return 0
 }
 
-echo "==> Building SpartanProbe (ad-hoc signature)"
-if ! run_xcode "$LOG_DIR/adhoc.log" "${COMMON[@]}" \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" \
-    CODE_SIGNING_REQUIRED=YES CODE_SIGNING_ALLOWED=YES; then
-    echo "==> Ad-hoc signing/build failed, retrying unsigned (LiveContainer JIT mode can load it)"
-    run_xcode "$LOG_DIR/unsigned.log" "${COMMON[@]}" \
-        CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
-fi
+# Xcode 27 / iOS 26.5 SDK disallows Ad Hoc code signing, and LiveContainer
+# bypasses codesign entirely when Launch with JIT is enabled, so build unsigned.
+echo "==> Building SpartanProbe (unsigned, for LiveContainer JIT mode)"
+run_xcode "$LOG_DIR/unsigned.log" "${COMMON[@]}" \
+    CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 
 test -d "$APP" || { echo "Build output missing: $APP" >&2; exit 1; }
 rm -rf Payload SpartanProbe.ipa

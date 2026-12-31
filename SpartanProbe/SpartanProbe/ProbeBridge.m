@@ -8,6 +8,10 @@
 #import <sys/mman.h>
 #import <sys/sysctl.h>
 #import <sys/utsname.h>
+/* VK_KHR_portability_subset lives in vulkan_beta.h behind VK_ENABLE_BETA_EXTENSIONS. */
+#ifndef VK_ENABLE_BETA_EXTENSIONS
+#define VK_ENABLE_BETA_EXTENSIONS
+#endif
 #import <vulkan/vulkan.h>
 
 #ifndef MAP_JIT
